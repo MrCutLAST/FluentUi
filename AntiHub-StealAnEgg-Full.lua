@@ -16397,14 +16397,31 @@ return Library
 		local function makeAntiHubSection(group)
 			local section = {}
 
+			-- AntiHubUI fires some callbacks immediately while constructing controls.
+			-- Hold callbacks until the control has finished initialization so defaults
+			-- do not execute gameplay actions during script startup.
+			local function gateInitialCallback(callback)
+				local ready = false
+				return function(...)
+					if ready and type(callback) == "function" then
+						return callback(...)
+					end
+				end, function()
+					ready = true
+				end
+			end
+
 			function section:AddToggle(id, setting)
 				setting = setting or {}
-				return group:AddToggle(id or nextAntiHubControlId("Toggle"), {
+				local guardedCallback, enableCallback = gateInitialCallback(setting.Callback)
+				local control = group:AddToggle(id or nextAntiHubControlId("Toggle"), {
 					Text = setting.Text or setting.Title or "Toggle",
 					Desc = setting.Desc or setting.Description or setting.Content or "",
 					Default = setting.Default == true,
-					Callback = setting.Callback,
+					Callback = guardedCallback,
 				})
+				enableCallback()
+				return control
 			end
 
 			function section:AddButton(setting, callback)
@@ -16430,6 +16447,7 @@ return Library
 				local defaults = setting.Default
 				local firstDefault = type(defaults) == "table" and defaults[1] or defaults
 				local selectedMap = {}
+				local guardedCallback, enableCallback = gateInitialCallback(setting.Callback)
 				local dropdown = group:AddDropdown(id or nextAntiHubControlId("Dropdown"), {
 					Text = setting.Text or setting.Title or "Select",
 					Values = values,
@@ -16437,7 +16455,6 @@ return Library
 					Default = multi and nil or firstDefault,
 					Search = setting.Search ~= false,
 					Callback = function(value, selected)
-						if type(setting.Callback) ~= "function" then return end
 						if multi then
 							if type(selected) == "boolean" then
 								selectedMap[value] = selected
@@ -16448,35 +16465,36 @@ return Library
 									selectedValues[#selectedValues + 1] = option
 								end
 							end
-							setting.Callback(selectedValues)
+							guardedCallback(selectedValues)
 						else
-							setting.Callback(value)
+							guardedCallback(value)
 						end
 					end,
 				})
 				if multi then
 					local defaultsList = type(defaults) == "table" and defaults or (defaults ~= nil and { defaults } or {})
-					if #defaultsList == 0 and type(setting.Callback) == "function" then
-						pcall(setting.Callback, {})
-					end
 					for _, defaultValue in ipairs(defaultsList) do
 						if table.find(values, defaultValue) and dropdown and type(dropdown.SetValue) == "function" then
 							dropdown:SetValue(defaultValue)
 						end
 					end
 				end
+				enableCallback()
 				return dropdown
 			end
 
 			function section:AddInput(id, setting)
 				setting = setting or {}
-				return group:AddInput(id or nextAntiHubControlId("Input"), {
+				local guardedCallback, enableCallback = gateInitialCallback(setting.Callback)
+				local control = group:AddInput(id or nextAntiHubControlId("Input"), {
 					Text = setting.Text or setting.Title or "Input",
 					Placeholder = setting.Placeholder or setting.Desc or setting.Description or setting.Content or "",
 					Default = setting.Default,
 					Numeric = setting.Numeric == true,
-					Callback = setting.Callback,
+					Callback = guardedCallback,
 				})
+				enableCallback()
+				return control
 			end
 
 			function section:AddParagraph(value)
