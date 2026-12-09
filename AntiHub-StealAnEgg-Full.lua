@@ -17783,13 +17783,13 @@ return Library
 			enabled["Auto Execute Script"] = arg
 
 			if enabled["Auto Execute Script"] then
-				queue_on_teleport(" loadstring(game:HttpGet(\"https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua\", true))() ")
+				queue_on_teleport(" loadstring(game:HttpGet(\"https://raw.githubusercontent.com/MrCutLAST/FluentUi/main/AntiHub-StealAnEgg-Full.lua\", true))() ")
 			else
 				queue_on_teleport("")
 			end
 		end)
 
-		funcs:Toggle(Server, "Auto Execute Script When Reconnected", "this means when you reconnectd and then execute the speed hub x script without manually executing, and you must enable 'Auto Reconnect' first, it is useful for farmers ugphone or somethings", true, true, function(arg)
+		funcs:Toggle(Server, "Auto Execute Script When Reconnected", "Re-execute Anti Hub after a manual reconnect. Disabled by default.", false, true, function(arg)
 			enabled["Auto Execute Script When Reconnected"] = arg
 		end)
 
@@ -17802,7 +17802,7 @@ return Library
 				if enabled["Auto Reconnect"] and arg.Name == "ErrorPrompt" then
 					task.delay(2, function()
 						if enabled["Auto Execute Script When Reconnected"] then
-							queue_on_teleport("                  loadstring(game:HttpGet(\"https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua\", true))()\n                ")
+							queue_on_teleport("                  loadstring(game:HttpGet(\"https://raw.githubusercontent.com/MrCutLAST/FluentUi/main/AntiHub-StealAnEgg-Full.lua\", true))()\n                ")
 						end
 
 						teleportService:Teleport(game.PlaceId, localPlayer)
@@ -18441,138 +18441,7 @@ return Library
 	tbl4:LoadLibrary()
 end
 
-task.spawn(pcall, function()
-	local function fn3()
-		local v6 = cloneref
-		local obj = setmetatable({}, { __mode = "v" })
-
-		return v6 and function(arg)
-			if not arg then
-				return nil
-			end
-			local debugId = arg:GetDebugId() or arg
-			local entry21 = obj[debugId]
-			if entry21 then
-				return entry21
-			end
-			local v8 = v6(arg)
-			obj[debugId] = v8
-			return v8
-		end or function(arg)
-			return arg
-		end
-	end
-
-	local result23 = fn3()
-	result23(game:GetService("ContentProvider"))
-	local localPlayer = result23(game:GetService("Players")).LocalPlayer
-
-	local function fn4()
-		local character = localPlayer.Character
-		if not character then
-			return false
-		end
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
-		local animate = character:FindFirstChild("Animate")
-		local currentCamera = workspace.CurrentCamera
-		if not humanoid or not humanoidRootPart then
-			return false
-		end
-
-		if humanoid:GetAttribute("__Index") == true then
-			return true
-		end
-		local archivable = character.Archivable
-		character.Archivable = true
-
-		local ok, cameraSubject = pcall(function()
-			return humanoid:Clone()
-		end)
-
-		character.Archivable = archivable
-		if not ok or not cameraSubject then
-			return false
-		end
-		local walkSpeed = humanoid.WalkSpeed
-		local jumpPower = humanoid.JumpPower
-		local jumpHeight = humanoid.JumpHeight
-		local useJumpPower = humanoid.UseJumpPower
-		local hipHeight = humanoid.HipHeight
-		local autoRotate = humanoid.AutoRotate
-		local maxHealth = humanoid.MaxHealth
-		local health = humanoid.Health
-		cameraSubject.Name = "Humanoid"
-		cameraSubject:SetAttribute("__Index", true)
-		cameraSubject.Parent = character
-		humanoid:Destroy()
-		cameraSubject.WalkSpeed = walkSpeed
-		cameraSubject.JumpPower = jumpPower
-		cameraSubject.JumpHeight = jumpHeight
-		cameraSubject.UseJumpPower = useJumpPower
-		cameraSubject.HipHeight = hipHeight
-		cameraSubject.AutoRotate = autoRotate
-		cameraSubject.MaxHealth = maxHealth
-		cameraSubject.Health = math.min(health, maxHealth)
-
-		for _, item36 in ipairs(Enum.HumanoidStateType:GetEnumItems()) do
-			-- HumanoidStateType.None is not accepted by SetStateEnabled.
-			if item36 ~= Enum.HumanoidStateType.None then
-				pcall(cameraSubject.SetStateEnabled, cameraSubject, item36, true)
-			end
-		end
-
-		humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
-		humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
-
-		if currentCamera then
-			currentCamera.CameraType = Enum.CameraType.Custom
-			currentCamera.CameraSubject = cameraSubject
-		end
-
-		if animate then
-			animate.Disabled = true
-			task.wait()
-			animate.Disabled = false
-		end
-
-		task.defer(function()
-			if cameraSubject.Parent then
-				cameraSubject:ChangeState(Enum.HumanoidStateType.Running)
-			end
-		end)
-
-		return true
-	end
-
-	task.spawn(function()
-		while task.wait(0.1) do
-			local character = localPlayer.Character
-
-			if character then
-				local humanoid = character:FindFirstChild("Humanoid")
-
-				if humanoid and not humanoid:GetAttribute("__Index") then
-					pcall(fn4)
-				end
-			end
-		end
-	end)
-
-	task.spawn(function()
-		while task.wait(0.1) do
-			local character = localPlayer.Character
-
-			if character then
-				local antiCollisionHighSeedPushBack = character:FindFirstChild("AntiCollisionHighSeedPushBack", true)
-
-				if antiCollisionHighSeedPushBack then
-					antiCollisionHighSeedPushBack.Disabled = true
-					antiCollisionHighSeedPushBack:Destroy()
-				end
-			end
-		end
-	end)
-end)
+-- Removed unsafe 0.1s Humanoid replacement and AntiCollisionHighSeedPushBack destruction loop.
+-- Leave the game-managed Humanoid and collision protection untouched.
 
 task.spawn(fn2)
