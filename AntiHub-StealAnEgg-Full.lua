@@ -16409,11 +16409,18 @@ return Library
 
 			function section:AddButton(setting, callback)
 				setting = setting or {}
-				return group:AddButton({
-					Text = setting.Text or setting.Title or "Button",
-					Desc = setting.Desc or setting.Description or setting.Content or "",
-					Func = callback or setting.Func or setting.Callback,
-				})
+				local ok, result = pcall(function()
+					return group:AddButton({
+						Text = setting.Text or setting.Title or "Button",
+						Desc = setting.Desc or setting.Description or setting.Content or "",
+						Func = callback or setting.Func or setting.Callback,
+					})
+				end)
+				if not ok then
+					warn("[ANTI HUB] Button could not be created by this client: " .. tostring(result))
+					return nil
+				end
+				return result
 			end
 
 			function section:AddDropdown(id, setting)
@@ -18509,7 +18516,10 @@ task.spawn(pcall, function()
 		cameraSubject.Health = math.min(health, maxHealth)
 
 		for _, item36 in ipairs(Enum.HumanoidStateType:GetEnumItems()) do
-			pcall(cameraSubject.SetStateEnabled, cameraSubject, item36, true)
+			-- HumanoidStateType.None is not accepted by SetStateEnabled.
+			if item36 ~= Enum.HumanoidStateType.None then
+				pcall(cameraSubject.SetStateEnabled, cameraSubject, item36, true)
+			end
 		end
 
 		humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
